@@ -17,7 +17,7 @@ module load Rtidyverse/4.4.0
 
 cd $SLURM_SUBMIT_DIR
 
-Rscript --vanilla codalasso_12.R ${SLURM_ARRAY_TASK_ID}
-
+# Rscript --vanilla codalasso_12_split.R ${SLURM_ARRAY_TASK_ID}
+Rscript --vanilla codalasso_12_combined.R ${SLURM_ARRAY_TASK_ID}
 
 

@@ -14,27 +14,37 @@ myseed <- as.integer(args[1])
 
 
 # load phyloseq object
-phyasv_12 <- readRDS("phyasv_visit12.rds")
-metadata_12 <- sample_data(phyasv_12)
-samples <- sample_names(phyasv_12)
+phyasv_24 <- readRDS("phyasv_visit24.rds")
+
+
+#TODO: pick all the taxa?
+count_data <- otu_table(phyasv_24)@.Data
+prevalences <- colMeans(count_data > 0)
+marker_taxa <- colnames(count_data)[prevalences > 0.1]
+
+
+metadata_24 <- sample_data(phyasv_24)
+samples <- sample_names(phyasv_24)
 
 
 # split into training and test samples
-train_ids <- createDataPartition(metadata_12$CaseEver, p=0.6, list=FALSE)
+train_ids <- createDataPartition(metadata_24$CaseEver, p=0.6, list=FALSE)
 train_samples <- samples[train_ids]
-train_labels <- 1*(metadata_12$CaseEver[train_ids] == 'Case')
+train_labels <- 1*(metadata_24$CaseEver[train_ids] == 'Case')
 test_samples <- samples[-train_ids]
-test_labels <- 1*(metadata_12$CaseEver[-train_ids] == 'Case')
+test_labels <- 1*(metadata_24$CaseEver[-train_ids] == 'Case')
 
 
 # identify marker taxa
-phyasv_12_train <- prune_samples(train_samples, phyasv_12)
-count_train <- otu_table(phyasv_12_train)@.Data
-phyasv_12_test <- prune_samples(test_samples, phyasv_12)
-count_test <- otu_table(phyasv_12_test)@.Data
-da_result_train <- adapt(phyasv_12_train, cond.var="CaseEver")
+phyasv_24_train <- prune_samples(train_samples, phyasv_24)
+count_train <- otu_table(phyasv_24_train)@.Data
+phyasv_24_test <- prune_samples(test_samples, phyasv_24)
+count_test <- otu_table(phyasv_24_test)@.Data
+da_result_train <- adapt(phyasv_24_train, cond.var="CaseEver")
 da_result_table_train <- summary(da_result_train)
-marker_taxa <- da_result_table_train$Taxa[da_result_table_train$pval < 0.05]
+
+
+
 
 
 
@@ -93,6 +103,6 @@ for (j in 4:9){
 }
 
 
-saveRDS(output, sprintf("denoised_12/denoised_12_%d.rds", myseed))
+saveRDS(output, sprintf("denoised_24_split/denoised_24_%d.rds", myseed))
 
 
